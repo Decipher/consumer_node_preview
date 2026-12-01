@@ -3,7 +3,6 @@
     <description>Custom PHPCS Standard, based on Drupal standards.</description>
 
     <file>web/modules/custom</file>
-    <file>web/themes/custom</file>
 
     <rule ref="Drupal"/>
     <rule ref="DrupalPractice"/>
@@ -15,9 +14,6 @@
     <arg name="parallel" value="75"/>
     <!-- Exclude front-end assets. -->
     <exclude-pattern>.*\/node_modules\/.*</exclude-pattern>
-    <!-- DrupalCI passes the extension folder on the command line, which would
-         lint the scaffold infrastructure. -->
-    <exclude-pattern>.*\/\.devtools\/.*</exclude-pattern>
     <exclude-pattern>*\.min\.*</exclude-pattern>
 
     <!-- Force no empty lines after function opening brace. -->

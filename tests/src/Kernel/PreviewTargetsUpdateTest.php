@@ -61,6 +61,20 @@ class PreviewTargetsUpdateTest extends KernelTestBase {
   }
 
   /**
+   * Tests that the update skips sites without the installed field.
+   *
+   * The update has nothing to change when Drupal has no record of the field.
+   */
+  public function testTheUpdateSkipsSitesWithoutTheField(): void {
+    $repository = $this->container->get('entity.last_installed_schema.repository');
+    $installed = $repository->getLastInstalledFieldStorageDefinitions('consumer')['preview_targets'];
+    $repository->deleteLastInstalledFieldStorageDefinition($installed);
+
+    $this->assertSame('Consumers have no preview targets field. Nothing to update.', consumer_node_preview_update_10001());
+    $this->assertArrayNotHasKey('preview_targets', $repository->getLastInstalledFieldStorageDefinitions('consumer'));
+  }
+
+  /**
    * Tests that the update records the definition after a stopped run.
    *
    * A run can stop after it records the column's schema and before it

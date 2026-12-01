@@ -39,7 +39,7 @@ Submit bug reports and feature suggestions, or track changes in the
 
 ## Requirements
 
-- Drupal 10.3 or later, or Drupal 11
+- Drupal 10.3 or later, Drupal 11 or Drupal 12
 - [Consumers](https://www.drupal.org/project/consumers)
 - [JSON:API Node Preview](https://www.drupal.org/project/jsonapi_node_preview)
 - JSON:API and Node (Drupal core)

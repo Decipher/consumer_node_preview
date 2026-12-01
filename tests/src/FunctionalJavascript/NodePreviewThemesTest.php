@@ -28,6 +28,8 @@ class NodePreviewThemesTest extends WebDriverTestBase {
    * {@inheritdoc}
    *
    * Admin pages have a toolbar, and Gin 4, for Drupal 10, fails without it.
+   * Drupal 12 has no Toolbar in core. Its CI build adds the contrib project,
+   * as it does for Claro and Olivero.
    */
   protected static $modules = ['node', 'toolbar', 'consumer_node_preview'];
 
@@ -76,6 +78,7 @@ class NodePreviewThemesTest extends WebDriverTestBase {
   public static function themes(): array {
     return [
       'Claro' => ['claro', TRUE],
+      'Default Admin' => ['default_admin', TRUE],
       'Gin' => ['gin', TRUE],
       'Olivero, editing in the default theme' => ['olivero', FALSE],
     ];
@@ -92,6 +95,11 @@ class NodePreviewThemesTest extends WebDriverTestBase {
     // under test. See scripts/assemble-gin.sh.
     if ($theme === 'gin' && !$this->container->get('extension.list.theme')->exists('gin')) {
       $this->markTestSkipped('The gin theme is not in the codebase, because drupal/gin does not resolve with this core.');
+    }
+    // Core ships Default Admin from Drupal 11.4. It is the admin theme of
+    // Drupal 12.
+    if ($theme === 'default_admin' && !$this->container->get('extension.list.theme')->exists('default_admin')) {
+      $this->markTestSkipped('The default_admin theme is not in this core.');
     }
     $this->container->get('theme_installer')->install([$theme]);
     $this->config('system.theme')->set($admin ? 'admin' : 'default', $theme)->save();

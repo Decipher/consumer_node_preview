@@ -133,7 +133,7 @@ class PreviewTokenTest extends KernelTestBase {
     $account = $this->authenticate($token);
     $this->assertInstanceOf(TokenAuthUserInterface::class, $account);
     $this->assertSame($this->user->id(), $account->id());
-    $this->assertSame($this->consumer->id(), $account->getConsumer()->id());
+    $this->assertSame($this->consumer->id(), $account->getClient()->getDrupalEntity()->id());
     $this->assertNull($this->authenticate($token . 'x'));
   }
 

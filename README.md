@@ -46,6 +46,10 @@ Submit bug reports and feature suggestions, or track changes in the
 - Optional: [Simple OAuth](https://www.drupal.org/project/simple_oauth) 6.1 or
   later, for a frontend on another site
 
+On Drupal 12, Consumers and JSON:API Node Preview need releases that support
+it. Until then, see https://git.drupalcode.org/project/consumers/-/merge_requests/33
+and https://git.drupalcode.org/project/jsonapi_node_preview/-/work_items/3601392.
+
 JSON:API Node Preview 1.0.0-beta5 and earlier have bugs with paragraphs and with
 JSON:API Resources. Until a release includes the fixes, apply them from
 https://www.drupal.org/i/3367724.

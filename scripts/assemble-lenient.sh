@@ -14,7 +14,10 @@ major=$(sed -n "s/.*const VERSION = '\([0-9]*\)\..*/\1/p" build/web/core/lib/Dru
 packages=$(php -r '$json = json_decode(file_get_contents("composer.dev.json"), TRUE); echo implode(" ", $json["extra"]["drupal-lenient"]["allowed-list"] ?? []);')
 
 for package in $packages; do
-  path=$(composer --working-dir=build show --path --no-interaction "$package" 2>/dev/null | awk '{print $2}') || continue
+  # Removes only the package name, so a path with spaces stays whole.
+  path=$(composer --working-dir=build show --path --no-interaction "$package" 2>/dev/null) || continue
+  path=${path#"$package"}
+  path=${path#"${path%%[![:space:]]*}"}
   [ -n "$path" ] || continue
 
   find "$path" -name '*.info.yml' -not -path '*/tests/*' | while read -r file; do

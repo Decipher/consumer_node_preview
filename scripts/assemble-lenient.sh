@@ -18,7 +18,7 @@ for package in $packages; do
   path=$(composer --working-dir=build show --path --no-interaction "$package" 2>/dev/null) || continue
   path=${path#"$package"}
   path=${path#"${path%%[![:space:]]*}"}
-  [ -n "$path" ] || continue
+  [ -d "$path" ] || continue
 
   find "$path" -name '*.info.yml' -not -path '*/tests/*' | while read -r file; do
     if grep -q '^core_version_requirement:' "$file" && ! grep -q "^core_version_requirement:.*\^${major}\b" "$file"; then

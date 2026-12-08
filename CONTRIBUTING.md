@@ -103,7 +103,7 @@ Every other dependency installs its most stable release that supports that core 
 
 ### Drupal 12 builds
 
-Some dependencies aren't ready for Drupal 12 yet, so a Drupal 12 build needs 3 extras:
+Drupal 12 needs PHP 8.5 or later, so a Drupal 12 build doesn't run in the dev container, which has PHP 8.3. Some dependencies aren't ready for Drupal 12 yet, so a Drupal 12 build also needs 3 extras:
 
 - The [`mglaman/composer-drupal-lenient`](https://github.com/mglaman/composer-drupal-lenient) plugin, installed globally. It lets Composer install the packages that `extra.drupal-lenient.allowed-list` in `composer.dev.json` names: `drupal/consumers` and `drupal/simple_oauth`.
 - `scripts/assemble-lenient.sh`, which runs at the end of every build. Lenient install leaves those packages' info files rejecting the core, so Drupal won't enable them. On Drupal 12 the script adds `^12` to the `core_version_requirement` of those packages only, as Drupal.org CI does for its next major jobs. On other cores it changes nothing.

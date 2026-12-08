@@ -101,6 +101,24 @@ The build resolves its dependencies for 1 PHP version: the `config.platform.php`
 
 Every other dependency installs its most stable release that supports that core and that PHP version. It installs a pre-release or a development branch only when no stable release fits. The build output lists every dependency from a development branch.
 
+### Drupal 12 builds
+
+Some dependencies aren't ready for Drupal 12 yet, so a Drupal 12 build needs 3 extras:
+
+- The [`mglaman/composer-drupal-lenient`](https://github.com/mglaman/composer-drupal-lenient) plugin, installed globally. It lets Composer install the packages that `extra.drupal-lenient.allowed-list` in `composer.dev.json` names: `drupal/consumers` and `drupal/simple_oauth`.
+- `scripts/assemble-lenient.sh`, which runs at the end of every build. Lenient install leaves those packages' info files rejecting the core, so Drupal won't enable them. On Drupal 12 the script adds `^12` to the `core_version_requirement` of those packages only, as Drupal.org CI does for its next major jobs. On other cores it changes nothing.
+- The patches file `patches/drupal-12.json`. It applies the JSON:API Node Preview fix from [#3601392](https://git.drupalcode.org/project/jsonapi_node_preview/-/work_items/3601392). Without it, the preview controller is a fatal error on Drupal 12.
+
+`scripts/assemble-core-themes.sh` also adds the contrib Claro, Olivero and Toolbar projects, because Drupal 12 removed them from core.
+
+```bash
+composer global config --no-plugins allow-plugins.mglaman/composer-drupal-lenient true
+composer global require mglaman/composer-drupal-lenient
+COMPOSER_PATCHES_PATCHES_FILE=patches/drupal-12.json DRUPAL_VERSION=12 make build
+```
+
+The GitHub workflow does the same in its Drupal 12 jobs, and `.gitlab-ci.yml` in the Drupal.org next major jobs. Once Consumers and Simple OAuth declare Drupal 12, remove the allow list, `scripts/assemble-lenient.sh` and those CI steps. Once JSON:API Node Preview has a release with the fix, remove the patch files.
+
 ### Patching dependencies
 
 The build installs [`cweagans/composer-patches`](https://github.com/cweagans/composer-patches) 2.x and applies the patches declared in the `patches` section of `composer.dev.json` or `composer.json`. Keep local patch files in the `patches` directory and reference them from `composer.dev.json` by their path:

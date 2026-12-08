@@ -36,6 +36,12 @@
             "drupal-version": "11",
             "version": "5.3.3"
         },
+        "drupal-lenient": {
+            "allowed-list": [
+                "drupal/consumers",
+                "drupal/simple_oauth"
+            ]
+        },
         "phpcodesniffer-search-depth": 10,
         "patches": {}
     }

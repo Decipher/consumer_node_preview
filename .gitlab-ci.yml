@@ -101,8 +101,13 @@ composer (previous major):
 
 # Drupal 12 removes Claro, Olivero and Toolbar from core. The tests prove the
 # preview in those themes on every major, so the next major build adds the
-# contrib projects that replace them.
+# contrib projects that replace them. JSON:API Node Preview beta5 is a fatal
+# error on Drupal 12, so the build also applies the fix from
+# https://git.drupalcode.org/project/jsonapi_node_preview/-/work_items/3601392
+# until a release has it.
 composer (next major):
+  variables:
+    _COMPOSER_PATCHES_FILE: patches/drupal-12.json
   script:
     - !reference [.composer-base, script]
     - composer require --dev --with-all-dependencies drupal/claro drupal/olivero drupal/toolbar

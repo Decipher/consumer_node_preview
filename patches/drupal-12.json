@@ -1,0 +1,7 @@
+{
+    "patches": {
+        "drupal/jsonapi_node_preview": {
+            "Drupal 12: stop declaring includeResolver again, https://git.drupalcode.org/project/jsonapi_node_preview/-/work_items/3601392": "patches/jsonapi_node_preview-3601392-d12.patch"
+        }
+    }
+}

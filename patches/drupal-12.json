@@ -1,5 +1,8 @@
 {
     "patches": {
+        "drupal/consumers": {
+            "Drupal 12: accept the cacheability argument in getOperations(), https://git.drupalcode.org/project/consumers/-/work_items/3592591": "patches/consumers-3592591-d12.patch"
+        },
         "drupal/jsonapi_node_preview": {
             "Drupal 12: stop declaring includeResolver again, https://git.drupalcode.org/project/jsonapi_node_preview/-/work_items/3601392": "patches/jsonapi_node_preview-3601392-d12.patch"
         }

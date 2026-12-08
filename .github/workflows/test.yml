@@ -95,7 +95,7 @@ jobs:
       # Some dependencies do not declare Drupal 12 support yet. On Drupal 12
       # the lenient plugin installs the ones composer.dev.json lists, and
       # scripts/assemble-lenient.sh lets Drupal enable them. The patches file
-      # adds the JSON:API Node Preview fix. The plugin is global because
+      # adds the Consumers and JSON:API Node Preview fixes. The plugin is global because
       # assemble resolves the build in one run. CONTRIBUTING.md says when to
       # remove this step.
       - name: Prepare the Drupal 12 build
@@ -273,7 +273,7 @@ jobs:
       # Some dependencies do not declare Drupal 12 support yet. On Drupal 12
       # the lenient plugin installs the ones composer.dev.json lists, and
       # scripts/assemble-lenient.sh lets Drupal enable them. The patches file
-      # adds the JSON:API Node Preview fix. The plugin is global because
+      # adds the Consumers and JSON:API Node Preview fixes. The plugin is global because
       # assemble resolves the build in one run. CONTRIBUTING.md says when to
       # remove this step.
       - name: Prepare the Drupal 12 build

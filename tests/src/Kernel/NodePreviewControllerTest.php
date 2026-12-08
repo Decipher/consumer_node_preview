@@ -150,7 +150,7 @@ class NodePreviewControllerTest extends KernelTestBase {
     $variables = ['page_top' => $this->coresBar()];
     consumer_node_preview_preprocess_html($variables);
 
-    $html = (string) $this->render($variables['page_top']);
+    $html = $this->render($variables['page_top']);
     $this->assertStringContainsString('node-preview-backlink', $html);
     $this->assertStringNotContainsString('name="view_mode"', $html);
     $this->assertStringNotContainsString('value="Switch"', $html);
@@ -164,7 +164,7 @@ class NodePreviewControllerTest extends KernelTestBase {
     $variables = ['page_top' => $this->coresBar()];
     consumer_node_preview_preprocess_html($variables);
 
-    $this->assertStringContainsString('name="view_mode"', (string) $this->render($variables['page_top']));
+    $this->assertStringContainsString('name="view_mode"', $this->render($variables['page_top']));
   }
 
   /**
@@ -406,7 +406,7 @@ class NodePreviewControllerTest extends KernelTestBase {
     ]);
     $node = $this->node();
     $build = $this->preview($node);
-    $html = (string) $this->render($build);
+    $html = $this->render($build);
 
     $this->assertStringContainsString('<iframe src="http://localhost:3000/' . $node->uuid() . '?layout=default"', $html);
     $this->assertStringContainsString('data-consumer-node-preview-layout', $html);
@@ -462,7 +462,7 @@ class NodePreviewControllerTest extends KernelTestBase {
     ]);
     $build = $this->preview();
     $this->assertSame([], $build['#attached']['drupalSettings']['consumerNodePreview']['targets']['settings:site']['layouts']);
-    $this->assertStringNotContainsString('data-consumer-node-preview-layout', (string) $this->render($build));
+    $this->assertStringNotContainsString('data-consumer-node-preview-layout', $this->render($build));
   }
 
   /**
@@ -542,7 +542,7 @@ class NodePreviewControllerTest extends KernelTestBase {
    */
   protected function html(?NodeInterface $node = NULL): string {
     $build = $this->preview($node);
-    return (string) $this->render($build);
+    return $this->render($build);
   }
 
 }

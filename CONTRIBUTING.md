@@ -107,7 +107,7 @@ Drupal 12 needs PHP 8.5 or later, so a Drupal 12 build doesn't run in the dev co
 
 - The [`mglaman/composer-drupal-lenient`](https://github.com/mglaman/composer-drupal-lenient) plugin, installed globally. It lets Composer install the packages that `extra.drupal-lenient.allowed-list` in `composer.dev.json` names: `drupal/consumers` and `drupal/simple_oauth`.
 - `scripts/assemble-lenient.sh`, which runs at the end of every build. Lenient install leaves those packages' info files rejecting the core, so Drupal won't enable them. On Drupal 12 the script adds `^12` to the `core_version_requirement` of those packages only, as Drupal.org CI does for its next major jobs. On other cores it changes nothing.
-- The patches file `patches/drupal-12.json`. It applies the Consumers fix from [#3592591](https://git.drupalcode.org/project/consumers/-/work_items/3592591) and the JSON:API Node Preview fix from [#3601392](https://git.drupalcode.org/project/jsonapi_node_preview/-/work_items/3601392). Without them, the consumer list builder and the preview controller are fatal errors on Drupal 12.
+- The patches file `patches/drupal-12.json`. It applies the Consumers fix from [#3596612](https://git.drupalcode.org/project/consumers/-/work_items/3596612) and the JSON:API Node Preview fix from [#3601392](https://git.drupalcode.org/project/jsonapi_node_preview/-/work_items/3601392). Without them, Consumers and the preview controller are fatal errors on Drupal 12.
 
 `scripts/assemble-core-themes.sh` also adds the contrib Claro, Olivero and Toolbar projects, because Drupal 12 removed them from core.
 

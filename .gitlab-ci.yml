@@ -103,7 +103,7 @@ composer (previous major):
 # preview in those themes on every major, so the next major build adds the
 # contrib projects that replace them. Consumers and JSON:API Node Preview beta5
 # are fatal errors on Drupal 12, so the build also applies the fixes from
-# https://git.drupalcode.org/project/consumers/-/work_items/3592591 and
+# https://git.drupalcode.org/project/consumers/-/work_items/3596612 and
 # https://git.drupalcode.org/project/jsonapi_node_preview/-/work_items/3601392
 # until releases have them.
 composer (next major):

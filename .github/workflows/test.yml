@@ -36,6 +36,10 @@ jobs:
             php-version: 8.5
             drupal-version: 11
 
+          - name: lint-d12
+            php-version: 8.5
+            drupal-version: 12
+
     name: ${{ matrix.name }}
 
     env:
@@ -88,6 +92,19 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Some dependencies do not declare Drupal 12 support yet. On Drupal 12
+      # the lenient plugin installs the ones composer.dev.json lists, and
+      # scripts/assemble-lenient.sh lets Drupal enable them. The patches file
+      # adds the Consumers and JSON:API Node Preview fixes. The plugin is global because
+      # assemble resolves the build in one run. CONTRIBUTING.md says when to
+      # remove this step.
+      - name: Prepare the Drupal 12 build
+        if: ${{ startsWith(format('{0}', matrix.drupal-version), '12') }}
+        run: |
+          composer global config --no-plugins allow-plugins.mglaman/composer-drupal-lenient true
+          composer global require mglaman/composer-drupal-lenient
+          echo "COMPOSER_PATCHES_PATCHES_FILE=patches/drupal-12.json" >> "$GITHUB_ENV"
+
       - name: Assemble the codebase
         run: vendor/bin/eddy-assemble
         env:
@@ -113,8 +130,11 @@ jobs:
         run: vendor/bin/twig-cs-fixer
         continue-on-error: ${{ vars.CI_TWIGCSFIXER_IGNORE_FAILURE == '1' }}
 
+      # Drupal 12 core has no .eslintrc.json for ESLint 8 to extend, so the
+      # JavaScript is linted on the other cores only. CONTRIBUTING.md says
+      # when to remove the condition.
       - name: Lint code with NodeJS linters
-        if: ${{ hashFiles('build/node_modules/.package-lock.json') != '' }}
+        if: ${{ hashFiles('build/node_modules/.package-lock.json') != '' && !startsWith(format('{0}', matrix.drupal-version), '12') }}
         working-directory: build
         run: npm run lint
         continue-on-error: ${{ vars.CI_NODEJS_LINT_IGNORE_FAILURE == '1' }}
@@ -153,6 +173,21 @@ jobs:
           - name: test-php-max-d11-canary
             php-version: 8.5
             drupal-version: 11@beta
+            stability: canary
+
+          # Drupal 12 needs PHP 8.5 or later, so its min and max stable jobs
+          # would be the same.
+          - name: test-php-max-d12-stable
+            php-version: 8.5
+            drupal-version: 12
+
+          - name: test-php-min-d12-legacy
+            php-version: 8.5
+            drupal-version: 12.0.0
+
+          - name: test-php-max-d12-canary
+            php-version: 8.5
+            drupal-version: 12@beta
             stability: canary
 
     services:
@@ -234,6 +269,19 @@ jobs:
         run: ./scripts/eddy-tooling
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Some dependencies do not declare Drupal 12 support yet. On Drupal 12
+      # the lenient plugin installs the ones composer.dev.json lists, and
+      # scripts/assemble-lenient.sh lets Drupal enable them. The patches file
+      # adds the Consumers and JSON:API Node Preview fixes. The plugin is global because
+      # assemble resolves the build in one run. CONTRIBUTING.md says when to
+      # remove this step.
+      - name: Prepare the Drupal 12 build
+        if: ${{ startsWith(format('{0}', matrix.drupal-version), '12') }}
+        run: |
+          composer global config --no-plugins allow-plugins.mglaman/composer-drupal-lenient true
+          composer global require mglaman/composer-drupal-lenient
+          echo "COMPOSER_PATCHES_PATCHES_FILE=patches/drupal-12.json" >> "$GITHUB_ENV"
 
       - name: Assemble the codebase
         run: vendor/bin/eddy-assemble

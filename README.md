@@ -39,12 +39,16 @@ Submit bug reports and feature suggestions, or track changes in the
 
 ## Requirements
 
-- Drupal 10.3 or later, or Drupal 11
+- Drupal 10.3 or later, Drupal 11 or Drupal 12
 - [Consumers](https://www.drupal.org/project/consumers)
 - [JSON:API Node Preview](https://www.drupal.org/project/jsonapi_node_preview)
 - JSON:API and Node (Drupal core)
 - Optional: [Simple OAuth](https://www.drupal.org/project/simple_oauth) 6.1 or
   later, for a frontend on another site
+
+On Drupal 12, Consumers and JSON:API Node Preview need releases that support
+it. Until then, see https://git.drupalcode.org/project/consumers/-/work_items/3596612
+and https://git.drupalcode.org/project/jsonapi_node_preview/-/work_items/3601392.
 
 JSON:API Node Preview 1.0.0-beta5 and earlier have bugs with paragraphs and with
 JSON:API Resources. Until a release includes the fixes, apply them from

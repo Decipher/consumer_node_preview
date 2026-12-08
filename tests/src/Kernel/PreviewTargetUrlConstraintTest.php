@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace Drupal\Tests\consumer_node_preview\Kernel;
 
 use Drupal\consumer_node_preview\Plugin\Validation\Constraint\PreviewTargetUrlConstraint;
-use Drupal\consumer_node_preview\Plugin\Validation\Constraint\PreviewTargetUrlConstraintValidator;
+use Drupal\Core\TypedData\DataDefinition;
 use Drupal\KernelTests\KernelTestBase;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
-use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
  * Tests the preview target URL constraint and the host allowlist.
@@ -58,17 +57,7 @@ class PreviewTargetUrlConstraintTest extends KernelTestBase {
    * Tests what the host allowlist admits.
    */
   public function testAllowedHosts(): void {
-    $check = function (string $url): bool {
-      $context = $this->createMock(ExecutionContextInterface::class);
-      $violations = 0;
-      $context->method('addViolation')->willReturnCallback(function () use (&$violations): void {
-        $violations++;
-      });
-      $validator = PreviewTargetUrlConstraintValidator::create($this->container);
-      $validator->initialize($context);
-      $validator->validate($url, new PreviewTargetUrlConstraint());
-      return $violations === 0;
-    };
+    $check = fn(string $url): bool => $this->messages($url) === [];
     $this->assertTrue($check('https://anywhere.example/p'), 'Any host is allowed without the setting.');
     // PHP reads the host after the backslash, and a browser before it.
     $this->assertFalse($check('https://evil.test\\@example.com/p'), 'A backslash is refused.');
@@ -99,17 +88,7 @@ class PreviewTargetUrlConstraintTest extends KernelTestBase {
    * It holds without the allowlist too, so a URL never moves its host.
    */
   public function testAuthorityIsPlain(): void {
-    $check = function (string $url): bool {
-      $context = $this->createMock(ExecutionContextInterface::class);
-      $violations = 0;
-      $context->method('addViolation')->willReturnCallback(function () use (&$violations): void {
-        $violations++;
-      });
-      $validator = PreviewTargetUrlConstraintValidator::create($this->container);
-      $validator->initialize($context);
-      $validator->validate($url, new PreviewTargetUrlConstraint());
-      return $violations === 0;
-    };
+    $check = fn(string $url): bool => $this->messages($url) === [];
     $this->assertFalse($check('https://user@example.com/p'));
     $this->assertFalse($check('https://example.com[jsonapi_node_preview]/p'));
     $this->assertFalse($check('https://example.com[jsonapi_node_preview_path]/p'));
@@ -142,20 +121,15 @@ class PreviewTargetUrlConstraintTest extends KernelTestBase {
    * Tests that a user name or token in the host part has its own message.
    */
   public function testAuthorityMessage(): void {
-    $context = $this->createMock(ExecutionContextInterface::class);
-    $messages = [];
-    $context->method('addViolation')->willReturnCallback(function (string $message) use (&$messages): void {
-      $messages[] = $message;
-    });
     $constraint = new PreviewTargetUrlConstraint();
-    $validator = PreviewTargetUrlConstraintValidator::create($this->container);
-    $validator->initialize($context);
-    $validator->validate('https://user:pass@x.example.com/p', $constraint);
-    // PHP finds no host in these, but the host part is still the reason.
-    $validator->validate('https://x.example.com:[uuid]/p', $constraint);
-    $validator->validate('https:\\\\evil.test[uuid]@x.example.com/p', $constraint);
-    $validator->validate('https://x[node:nid].example.com/p', $constraint);
-    $validator->validate('ftp://x.example.com/p', $constraint);
+    $messages = [
+      ...$this->messages('https://user:pass@x.example.com/p'),
+      // PHP finds no host in these, but the host part is still the reason.
+      ...$this->messages('https://x.example.com:[uuid]/p'),
+      ...$this->messages('https:\\\\evil.test[uuid]@x.example.com/p'),
+      ...$this->messages('https://x[node:nid].example.com/p'),
+      ...$this->messages('ftp://x.example.com/p'),
+    ];
     $this->assertSame([
       $constraint->authorityMessage,
       $constraint->authorityMessage,
@@ -163,6 +137,24 @@ class PreviewTargetUrlConstraintTest extends KernelTestBase {
       $constraint->authorityMessage,
       $constraint->message,
     ], $messages);
+  }
+
+  /**
+   * Validates a URL as a string with the constraint, as core validates data.
+   *
+   * @param string $url
+   *   The URL to validate.
+   *
+   * @return string[]
+   *   The message template of each violation.
+   */
+  protected function messages(string $url): array {
+    $definition = DataDefinition::create('string')->addConstraint('ConsumerPreviewTargetUrl');
+    $messages = [];
+    foreach ($this->container->get('typed_data_manager')->create($definition, $url)->validate() as $violation) {
+      $messages[] = $violation->getMessageTemplate();
+    }
+    return $messages;
   }
 
 }

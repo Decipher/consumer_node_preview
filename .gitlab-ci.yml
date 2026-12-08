@@ -51,6 +51,14 @@ variables:
   OPT_IN_TEST_PREVIOUS_MINOR: 1
   OPT_IN_TEST_NEXT_MINOR: 1
   OPT_IN_TEST_NEXT_MAJOR: 1
+  # Run the next major jobs on every pipeline, not on a click. The module
+  # declares Drupal 12, so a regression against it should fail here. The
+  # template's 'phpunit (next major)' extends 'phpunit', so it also takes the
+  # resource_group and retry set under "phpunit stability" below.
+  _AUTORUN_NEXT_MAJOR: all
+  # Consumers and Simple OAuth do not declare Drupal 12 yet. The next major
+  # jobs install them anyway, so the tests can run.
+  _LENIENT_ALLOW_LIST: 'consumers,simple_oauth'
   CORE_PREVIOUS_PHP_MIN: 8.1
   # The phpunit binary (_PHPUNIT_CONCURRENT: 0) loads phpunit.xml from the
   # project root. That file is the scaffold config for local and GitHub runs.
@@ -90,6 +98,20 @@ composer (previous major):
   variables:
     PHP_VERSION: '8.3'
     PHP_IMAGE_VARIANT: 'ubuntu-apache'
+
+# Drupal 12 removes Claro, Olivero and Toolbar from core. The tests prove the
+# preview in those themes on every major, so the next major build adds the
+# contrib projects that replace them. Consumers and JSON:API Node Preview beta5
+# are fatal errors on Drupal 12, so the build also applies the fixes from
+# https://git.drupalcode.org/project/consumers/-/work_items/3596612 and
+# https://git.drupalcode.org/project/jsonapi_node_preview/-/work_items/3601392
+# until releases have them.
+composer (next major):
+  variables:
+    _COMPOSER_PATCHES_FILE: patches/drupal-12.json
+  script:
+    - !reference [.composer-base, script]
+    - composer require --dev --with-all-dependencies drupal/claro drupal/olivero drupal/toolbar
 
 # Drupal 10 runs PHPUnit 9, which needs a configuration in its own format.
 # Its test bootstrap changes directory into web/, and PHPUnit 9 then reads the

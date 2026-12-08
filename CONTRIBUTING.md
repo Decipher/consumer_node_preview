@@ -119,6 +119,8 @@ COMPOSER_PATCHES_PATCHES_FILE=patches/drupal-12.json DRUPAL_VERSION=12 make buil
 
 The GitHub workflow does the same in its Drupal 12 jobs, and `.gitlab-ci.yml` in the Drupal.org next major jobs. Once Consumers and Simple OAuth declare Drupal 12, remove the allow list, `scripts/assemble-lenient.sh` and those CI steps. Once JSON:API Node Preview has a release with the fix, remove the patch files.
 
+Drupal 12 core moved to an ESLint flat config and no longer ships the `.eslintrc.json` that this project's ESLint 8 extends. The Drupal 12 lint job therefore skips the NodeJS linters, and the other cores still lint the same files. Remove that condition once the scaffold lints with a flat config.
+
 ### Patching dependencies
 
 The build installs [`cweagans/composer-patches`](https://github.com/cweagans/composer-patches) 2.x and applies the patches declared in the `patches` section of `composer.dev.json` or `composer.json`. Keep local patch files in the `patches` directory and reference them from `composer.dev.json` by their path:

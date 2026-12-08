@@ -1,10 +1,10 @@
 {
     "patches": {
         "drupal/consumers": {
-            "Drupal 12 compatibility fixes, https://git.drupalcode.org/project/consumers/-/work_items/3596612": "patches/consumers-3596612-d12.patch"
+            "Drupal 12 compatibility fixes, https://git.drupalcode.org/project/consumers/-/work_items/3596612": "https://git.drupalcode.org/project/consumers/-/compare/8.x-1.24...6f094c1090eaa671bbc837959c9820b1553b1cd5?format=diff"
         },
         "drupal/jsonapi_node_preview": {
-            "Drupal 12: stop declaring includeResolver again, https://git.drupalcode.org/project/jsonapi_node_preview/-/work_items/3601392": "patches/jsonapi_node_preview-3601392-d12.patch"
+            "Drupal 12: stop declaring includeResolver again, https://git.drupalcode.org/project/jsonapi_node_preview/-/work_items/3601392": "https://git.drupalcode.org/project/jsonapi_node_preview/-/compare/1.0.0-beta5...afd6b3562ae9e79d6ff6b1c5463a5ab264dbcc0f?format=diff"
         }
     }
 }

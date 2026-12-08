@@ -107,7 +107,7 @@ Drupal 12 needs PHP 8.5 or later, so a Drupal 12 build doesn't run in the dev co
 
 - The [`mglaman/composer-drupal-lenient`](https://github.com/mglaman/composer-drupal-lenient) plugin, installed globally. It lets Composer install the packages that `extra.drupal-lenient.allowed-list` in `composer.dev.json` names: `drupal/consumers` and `drupal/simple_oauth`.
 - `scripts/assemble-lenient.sh`, which runs at the end of every build. Lenient install leaves those packages' info files rejecting the core, so Drupal won't enable them. On Drupal 12 the script adds `^12` to the `core_version_requirement` of those packages only, as Drupal.org CI does for its next major jobs. On other cores it changes nothing.
-- The patches file `patches/drupal-12.json`. It applies the Consumers fix from [#3596612](https://git.drupalcode.org/project/consumers/-/work_items/3596612) and the JSON:API Node Preview fix from [#3601392](https://git.drupalcode.org/project/jsonapi_node_preview/-/work_items/3601392). Without them, Consumers and the preview controller are fatal errors on Drupal 12.
+- The patches file `patches/drupal-12.json`. It applies the Consumers fix from [#3596612](https://git.drupalcode.org/project/consumers/-/work_items/3596612) and the JSON:API Node Preview fix from [#3601392](https://git.drupalcode.org/project/jsonapi_node_preview/-/work_items/3601392). Without them, Consumers and the preview controller are fatal errors on Drupal 12. Each patch is a diff from the release to one pinned commit of the fix, fetched from Drupal.org, so it doesn't change when that merge request does.
 
 `scripts/assemble-core-themes.sh` also adds the contrib Claro, Olivero and Toolbar projects, because Drupal 12 removed them from core.
 
@@ -117,7 +117,7 @@ composer global require mglaman/composer-drupal-lenient
 COMPOSER_PATCHES_PATCHES_FILE=patches/drupal-12.json DRUPAL_VERSION=12 make build
 ```
 
-The GitHub workflow does the same in its Drupal 12 jobs, and `.gitlab-ci.yml` in the Drupal.org next major jobs. Once Consumers and Simple OAuth declare Drupal 12, remove the allow list, `scripts/assemble-lenient.sh` and those CI steps. Once Consumers and JSON:API Node Preview each have a release with their fix, remove that patch.
+The GitHub workflow does the same in its Drupal 12 jobs, and `.gitlab-ci.yml` in the Drupal.org next major jobs. Once Consumers and Simple OAuth declare Drupal 12, remove the allow list, `scripts/assemble-lenient.sh` and those CI steps. Once Consumers and JSON:API Node Preview each have a release with their fix, remove its entry. If a fix moves on and you want the newer code, change the commit in its URL.
 
 Drupal 12 core moved to an ESLint flat config and no longer ships the `.eslintrc.json` that this project's ESLint 8 extends. The Drupal 12 lint job therefore skips the NodeJS linters, and the other cores still lint the same files. Remove that condition once the scaffold lints with a flat config.
 
